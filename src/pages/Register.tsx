@@ -1,7 +1,6 @@
 import { useState, FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { authRegister } from '../services/api'
-import { APP_STORE_URL, PLAY_STORE_URL } from '../config'
 import styles from './Auth.module.css'
 
 interface Errors {
@@ -60,11 +59,14 @@ export default function Register() {
       <div className={styles.page}>
         <div className={styles.card}>
           <h1 className={styles.title}>You're in!</h1>
-          <p className={styles.subtitle}>Download the app to get started.</p>
+          <p className={styles.subtitle}>The app is coming soon. We'll be in touch when it's ready.</p>
           <div className={styles.storeButtons}>
-            <a href={APP_STORE_URL} className="btn-primary">Download on the App Store</a>
-            <a href={PLAY_STORE_URL} className="btn-secondary">Get it on Google Play</a>
+            <div className={styles.storeBadge}>App Store — Coming Soon</div>
+            <div className={styles.storeBadge}>Google Play — Coming Soon</div>
           </div>
+          <button className="btn-secondary" onClick={() => navigate('/')}>
+            Back to home
+          </button>
         </div>
       </div>
     )

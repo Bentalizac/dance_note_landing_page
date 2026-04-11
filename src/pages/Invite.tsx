@@ -1,7 +1,6 @@
 import { useState, useEffect, FormEvent } from 'react'
 import { Link, useSearchParams, useNavigate } from 'react-router-dom'
 import { inviteLookup, registerWithInvite, InviteLookupResponse } from '../services/api'
-import { APP_STORE_URL, PLAY_STORE_URL } from '../config'
 import styles from './Auth.module.css'
 
 interface FormErrors {
@@ -103,12 +102,15 @@ export default function Invite() {
           <h1 className={styles.title}>You're in!</h1>
           <p className={styles.subtitle}>
             Account created and added to <strong>{lookup.invite.group_name}</strong>.
-            Download the app to get started.
+            The app is coming soon — we'll be in touch when it's ready.
           </p>
           <div className={styles.storeButtons}>
-            <a href={APP_STORE_URL} className="btn-primary">Download on the App Store</a>
-            <a href={PLAY_STORE_URL} className="btn-secondary">Get it on Google Play</a>
+            <div className={styles.storeBadge}>App Store — Coming Soon</div>
+            <div className={styles.storeBadge}>Google Play — Coming Soon</div>
           </div>
+          <button className="btn-secondary" onClick={() => navigate('/')}>
+            Back to home
+          </button>
         </div>
       </div>
     )
