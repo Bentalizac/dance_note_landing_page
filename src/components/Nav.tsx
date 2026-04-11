@@ -14,9 +14,6 @@ export default function Nav() {
         <a href="#how-it-works">How It Works</a>
       </div>
       <div className={styles.actions}>
-        <button className="btn-secondary" onClick={() => navigate('/login')}>
-          Log In
-        </button>
         <button className="btn-primary" onClick={() => navigate('/register')}>
           Get Started
         </button>

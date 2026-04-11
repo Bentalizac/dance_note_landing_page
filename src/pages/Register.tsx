@@ -1,7 +1,7 @@
 import { useState, FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { authRegister, authLogin, updateUserInfo } from '../services/api'
-import { APP_URL } from '../config'
+import { useNavigate } from 'react-router-dom'
+import { authRegister } from '../services/api'
+import { APP_STORE_URL, PLAY_STORE_URL } from '../config'
 import styles from './Auth.module.css'
 
 interface Errors {
@@ -27,11 +27,10 @@ export default function Register() {
   const [email, setEmail] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
-  const [firstName, setFirstName] = useState('')
-  const [lastName, setLastName] = useState('')
   const [errors, setErrors] = useState<Errors>({})
   const [serverError, setServerError] = useState('')
   const [loading, setLoading] = useState(false)
+  const [done, setDone] = useState(false)
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault()
@@ -43,26 +42,32 @@ export default function Register() {
     setServerError('')
     try {
       await authRegister({ email, username, password })
-      const { access_token } = await authLogin({ email, password })
-      if (firstName || lastName) {
-        await updateUserInfo(
-          { first_name: firstName || undefined, last_name: lastName || undefined },
-          access_token
-        )
-      }
-      window.location.href = APP_URL
+      setDone(true)
     } catch (err: unknown) {
       const e = err as { status?: number; message?: string }
-      if (e.status === 409) {
-        setServerError('An account with that email or username already exists.')
-      } else if (e.status === 400) {
-        setServerError(e.message ?? 'Invalid registration data.')
+      if (e.status === 409 || e.status === 400) {
+        setServerError(e.message ?? 'An account with that email or username already exists.')
       } else {
         setServerError(e.message ?? 'Registration failed. Please try again.')
       }
     } finally {
       setLoading(false)
     }
+  }
+
+  if (done) {
+    return (
+      <div className={styles.page}>
+        <div className={styles.card}>
+          <h1 className={styles.title}>You're in!</h1>
+          <p className={styles.subtitle}>Download the app to get started.</p>
+          <div className={styles.storeButtons}>
+            <a href={APP_STORE_URL} className="btn-primary">Download on the App Store</a>
+            <a href={PLAY_STORE_URL} className="btn-secondary">Get it on Google Play</a>
+          </div>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -112,37 +117,10 @@ export default function Register() {
             {errors.password && <span className="field-error">{errors.password}</span>}
           </div>
 
-          <div className={styles.nameRow}>
-            <div className="form-field">
-              <label htmlFor="firstName">First Name <span className={styles.optional}>(optional)</span></label>
-              <input
-                id="firstName"
-                type="text"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-                autoComplete="given-name"
-              />
-            </div>
-            <div className="form-field">
-              <label htmlFor="lastName">Last Name <span className={styles.optional}>(optional)</span></label>
-              <input
-                id="lastName"
-                type="text"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-                autoComplete="family-name"
-              />
-            </div>
-          </div>
-
           <button type="submit" className="btn-primary" disabled={loading}>
             {loading ? 'Creating account…' : 'Get Started Free'}
           </button>
         </form>
-
-        <div className={styles.footer}>
-          Already have an account? <Link to="/login">Log in</Link>
-        </div>
       </div>
 
       <button className={styles.backBtn} onClick={() => navigate('/')}>
